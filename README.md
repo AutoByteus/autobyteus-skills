@@ -28,9 +28,9 @@ Write, update and restructure any body of content (articles, documents, living r
 
 Answer a research question in depth from primary sources, for your own work (a post, an article, a deck, a decision) or for a requester: a plan and an evidence file kept as notes, then a sourced brief with dated findings, a check of the claims the work wants to make (`supported`, `not supported`, `needs confirmation`), what was ruled out, and open gaps. Research is kept in the workspace's `research/` folder with one index, so every role in the workspace reuses it. See [deep-research/SKILL.md](deep-research/SKILL.md).
 
-### AutoByteus Sandboxes
+### AutoByteus Computers
 
-Run an agent package in a sandbox: a fresh, disposable AutoByteus node from your node's own release that holds no credentials (its model calls go through your node). Create it with the package and read-only shared folders, prepare inputs in its workspace folder, delegate to its agents, read results and transcripts from the folders on this computer without following links, run checks inside it, and always destroy it. See [autobyteus-sandboxes/SKILL.md](autobyteus-sandboxes/SKILL.md).
+Use a computer: a disposable Linux desktop with Chromium in its own container, which the user watches and can operate in Studio's Computers tab. Drive its browser from inside, hand a login to the user, read results from its workspace folder without following links, and always destroy it (an unused one is removed after 30 minutes). A computer with AutoByteus adds a fresh node from your node's release that holds no credentials (its model calls go through your node): import an agent package, delegate to its agents and read their transcripts. See [autobyteus-computers/SKILL.md](autobyteus-computers/SKILL.md).
 
 ### Reflection
 

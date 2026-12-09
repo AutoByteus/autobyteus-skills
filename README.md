@@ -4,6 +4,8 @@ Reusable skills for AutoByteus agents and agent teams. Each skill is a folder wi
 
 **[AutoByteus](https://autobyteus.com)** is a human-guided, self-improving agent team orchestration platform: agent teams with mixed runtimes on your own subscriptions, a private network of your own nodes, iPhone and Android apps, and vertical AI applications. Its agents use these skills. **[autobyteus.com](https://autobyteus.com)** · [Desktop download](https://autobyteus.com) · [iPhone and iPad](https://apps.apple.com/app/id6777895941) · [Android APK](https://github.com/AutoByteus/autobyteus-workspace/releases/latest) · [Docker](https://github.com/AutoByteus/autobyteus-workspace#run-the-published-server-docker)
 
+![Skills in the AutoByteus desktop app](docs/images/autobyteus-skills-page.png)
+
 ## Skills
 
 ### LLM Fine-Tuning Skill

@@ -1,16 +1,10 @@
 # AutoByteus Skills
 
-This repository contains reusable Codex skills used across AutoByteus projects.
+Reusable skills for AutoByteus agents and agent teams. Each skill is a folder with a `SKILL.md`, so Codex and other agents that read skills can use it too.
 
-## Skill Infographics
+**[AutoByteus](https://autobyteus.com)** is a human-guided, self-improving agent team orchestration platform: agent teams with mixed runtimes on your own subscriptions, a private network of your own nodes, iPhone and Android apps, and vertical AI applications. Its agents use these skills. **[autobyteus.com](https://autobyteus.com)** · [Desktop download](https://autobyteus.com) · [iPhone and iPad](https://apps.apple.com/app/id6777895941) · [Android APK](https://github.com/AutoByteus/autobyteus-workspace/releases/latest) · [Docker](https://github.com/AutoByteus/autobyteus-workspace#run-the-published-server-docker)
 
-### Software Engineering Workflow Skill
-
-> **Deprecated and frozen (2026-10-25).** This is the older workflow skill: the software engineering team now works from its own role skills, so this skill is no longer updated and does not describe current practice. The current practice lives in the [software engineering team package](https://github.com/AutoByteus/autobyteus-agents/tree/main/agent-teams/software-engineering-team) in `autobyteus-agents`.
-
-![Software Engineering Workflow Skill](infographics/software-engineering-workflow-skill-v2.png)
-
-Stage-gated engineering workflow from investigation and requirements to implementation and docs sync.
+## Skills
 
 ### LLM Fine-Tuning Skill
 
@@ -59,6 +53,16 @@ Bash-first skill and CLI for operating a live Chrome/Chromium session (explicit 
 ### Video Audio Editing
 
 Bash-first skill and `video-audio` CLI over ffmpeg for trimming, concatenating, converting, overlaying, subtitling and other video/audio edits, with a retained thin MCP adapter. Requires `ffmpeg` on PATH. See [video-audio-editing/README.md](video-audio-editing/README.md).
+
+## Deprecated
+
+### Software Engineering Workflow Skill
+
+> **Deprecated and frozen (2026-10-25).** This is the older workflow skill: the software engineering team now works from its own role skills, so this skill is no longer updated and does not describe current practice. The current practice lives in the [software engineering team package](https://github.com/AutoByteus/autobyteus-agents/tree/main/agent-teams/software-engineering-team) in `autobyteus-agents`.
+
+![Software Engineering Workflow Skill](infographics/software-engineering-workflow-skill-v2.png)
+
+Stage-gated engineering workflow from investigation and requirements to implementation and docs sync.
 
 ## Engineering Guides
 

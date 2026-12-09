@@ -167,7 +167,9 @@ says what to do.
 | `COMPUTER_PACKAGE_INVALID` | A package path is not an existing folder, is a credential or app-data folder, or did not import | Fix the path or the package |
 | `COMPUTER_SHARED_FOLDER_INVALID` | A shared folder is missing, badly named, used twice, or is your home, a credential or an app-data folder | Give a narrower folder or another name |
 | `COMPUTER_START_FAILED` | The computer did not start or (with AutoByteus) pair | Try once more; if it fails again, tell the user with the message |
-| `COMPUTER_NOT_FOUND` | No such computer (destroyed, removed when idle, or removed at a restart) | Create a new one if you still need one |
+| `COMPUTER_REMOVED_WHILE_STARTING` | The application you run in was stopped, or removed the computer, while it started (`create_computer` only) | Create a new one only if you still need it |
+| `COMPUTER_RUN_ENDED` | Your run ended before the computer was set up (`create_computer` only); nothing was created | Nothing: that run is over |
+| `COMPUTER_NOT_FOUND` | No such computer (destroyed, removed when idle or at a restart, or removed by the application you run in) | Create a new one if you still need one |
 | `COMPUTER_NOT_YOURS` | Another run created that computer | Use your own |
 | `COMPUTER_NOT_READY` | It is still starting or being removed | Wait for `create_computer` to finish |
 | `COMPUTER_ARGUMENT_INVALID` | An argument is missing, unknown or has the wrong form | Correct the call |

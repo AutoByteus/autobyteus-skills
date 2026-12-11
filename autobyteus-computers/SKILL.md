@@ -150,7 +150,8 @@ you have what you need, also when the work failed.
 A computer you stop using is removed by your node **30 minutes after its last use**. Use is a `run_in_computer`
 command, the user typing or pointing on its screen in Control mode, or, for a computer with AutoByteus, any request
 its node makes to your node (a delegated run's model calls, messages and results). Only watching its screen does not
-count. Every computer is also removed when your node restarts. When you come back to one that is gone, you get
+count. Every computer is also removed when your node restarts, and when the user turns off, updates or removes the
+Computer Engine. When you come back to one that is gone, you get
 `COMPUTER_NOT_FOUND`: create a new one.
 
 ## Refusals
@@ -160,16 +161,16 @@ says what to do.
 
 | Code | Meaning | What to do |
 | --- | --- | --- |
-| `COMPUTER_DOCKER_UNAVAILABLE` | Docker does not answer on this computer | Ask the user to start Docker Desktop |
-| `COMPUTER_PLATFORM_NOT_SUPPORTED` | Computers run only on macOS with Docker Desktop so far | Tell the user; do the work another way |
+| `COMPUTER_ENGINE_UNAVAILABLE` | The Computer Engine (the extension computers run in) is not installed, turned off, being installed or updated, failed, or the list of extensions cannot be read now | Tell the user the message: it says what to do in Settings → Extensions |
+| `COMPUTER_PLATFORM_NOT_SUPPORTED` | Computers cannot run here: the node runs in Docker, this computer has no Computer Engine build (Apple silicon Macs so far), or it needs a newer AutoByteus | Tell the user; do the work another way |
 | `COMPUTER_LIMIT_REACHED` | Your node already has 4 computers | Destroy one you no longer need |
 | `COMPUTER_IMAGE_UNKNOWN` | No image matches your node's release | Tell the user (a development build needs `AUTOBYTEUS_COMPUTER_NODE_IMAGE` for a computer with AutoByteus) |
 | `COMPUTER_PACKAGE_INVALID` | A package path is not an existing folder, is a credential or app-data folder, or did not import | Fix the path or the package |
-| `COMPUTER_SHARED_FOLDER_INVALID` | A shared folder is missing, badly named, used twice, or is your home, a credential or an app-data folder | Give a narrower folder or another name |
-| `COMPUTER_START_FAILED` | The computer did not start or (with AutoByteus) pair | Try once more; if it fails again, tell the user with the message |
+| `COMPUTER_SHARED_FOLDER_INVALID` | A shared folder is missing, badly named, used twice, is your home, a credential or an app-data folder, or is outside `/Users`, `/Volumes` and `/private` | Give a narrower folder or another name |
+| `COMPUTER_START_FAILED` | The Computer Engine or the computer did not start, or (with AutoByteus) did not pair | Try once more; if it fails again, tell the user with the message |
 | `COMPUTER_REMOVED_WHILE_STARTING` | The application you run in was stopped, or removed the computer, while it started (`create_computer` only) | Create a new one only if you still need it |
 | `COMPUTER_RUN_ENDED` | Your run ended before the computer was set up (`create_computer` only); nothing was created | Nothing: that run is over |
-| `COMPUTER_NOT_FOUND` | No such computer (destroyed, removed when idle or at a restart, or removed by the application you run in) | Create a new one if you still need one |
+| `COMPUTER_NOT_FOUND` | No such computer (destroyed, removed when idle or at a restart, removed by the application you run in, or removed because the Computer Engine was turned off, updated or removed) | Create a new one if you still need one |
 | `COMPUTER_NOT_YOURS` | Another run created that computer | Use your own |
 | `COMPUTER_NOT_READY` | It is still starting or being removed | Wait for `create_computer` to finish |
 | `COMPUTER_ARGUMENT_INVALID` | An argument is missing, unknown or has the wrong form | Correct the call |

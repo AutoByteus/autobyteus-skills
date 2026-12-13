@@ -1,12 +1,12 @@
 ---
 name: autobyteus-computers
-description: Use a computer - a disposable Linux desktop with Chromium in its own container on this computer, which the user can watch and operate in Studio's Computers tab - to browse and work in a real browser, or, as a computer with AutoByteus, to run an agent package in a fresh node from your node's own release that holds no credentials. Covers create_computer, run_in_computer, destroy_computer, delegate_task to its node, reading results from its folders, and the login handoff to the user.
+description: Use a computer - a Linux desktop with Chromium in its own container on this computer, which the user can watch and operate in Studio's Computers tab - to browse and work in a real browser, or, as a computer with AutoByteus, to run an agent package in a fresh node from your node's own release that holds no credentials. Covers temporary computers you create and the computers the user made, the user's Shared folders list, create_computer, list_computers, run_in_computer, destroy_computer, delegate_task to its node, reading results from its folders, and the login handoff to the user.
 ---
 
 # AutoByteus Computers
 
-A computer is a Linux desktop with Chromium, in its own container on this computer, created by your node for you.
-You drive it from inside with `run_in_computer`; the user sees its screen live in Studio's **Computers** tab and can
+A computer is a Linux desktop with Chromium, in its own container on this computer. You drive it from inside with
+`run_in_computer`; the user sees its screen live in Studio's **Computers** tab and can
 take control of it there, for example to log in where you cannot. Nothing of yours is inside it: no key, no token, no
 login. Its workspace is a folder on this computer, so you read what it produced directly.
 
@@ -18,8 +18,16 @@ There are two kinds:
   imported. Its model calls go through your node, which adds the credentials. Use it to evaluate or try an agent
   package, or for untrusted or parallel agent work. Ready in about half a minute to a minute.
 
-You need the tools `create_computer`, `run_in_computer` and `destroy_computer` (an agent gets them through its
-definition's tool list), and `delegate_task` for a computer with AutoByteus.
+Computers have two owners:
+
+- **Temporary computers** you create with `create_computer`. They are yours: use them, then destroy them.
+- **The user's computers**, which the user made and named in Settings → Extensions → Computer Engine (for example
+  "Books"). They keep their files, logins and browser settings between uses. `list_computers` shows them and
+  `run_in_computer { "computerName": "Books", … }` uses them. They are never yours to delete, rename or change.
+  An application's agents do not see them.
+
+You need the tools `create_computer`, `list_computers`, `run_in_computer` and `destroy_computer` (an agent gets them
+through its definition's tool list), and `delegate_task` for a computer with AutoByteus.
 
 ## When to use one
 
@@ -28,22 +36,41 @@ definition's tool list), and `delegate_task` for a computer with AutoByteus.
 - Run work you do not trust, or many agent runs in parallel, without touching your own node's agents, files or
   settings.
 
-Do not use one for work your own tools already do: each holds memory and CPU (6 GB and 4 CPUs, at most 4 per node,
-both kinds counted together).
+Do not use one for work your own tools already do: each running computer holds memory and CPU (6 GB and 4 CPUs; at
+most 4 run at a time on a node, temporary and the user's counted together).
+
+When the user asks you to work in one of their computers ("look this up in Books"), do not create one: use theirs.
+
+## 0. The user's Shared folders
+
+A computer sees no folder of this computer unless it is in the user's **Shared folders** list (Settings → Extensions →
+Computer Engine → Shared folders), and only with the access the user gave it there: **Read** or **Read, write**. The
+list always has the user's `AutoByteus-Shared` folder (in their home) and up to 10 folders the user added. You cannot
+add a folder to it, and you cannot change its access: only the user can.
+
+When the work needs a folder that is not listed, ask the user to add it, naming the folder and the access it needs,
+for example: "Please add ~/Documents/Tax 2025 to Shared folders (Settings → Extensions → Computer Engine → Shared
+folders), with Read access." Or ask them to put the files into their AutoByteus-Shared folder. Never copy a folder
+somewhere listed to get round the list.
 
 ## 1. Create it
 
 ```json
 create_computer {
-  "sharedFolders": [{ "path": "/absolute/path/to/data", "name": "articles" }],
+  "sharedFolders": [{ "name": "Tax 2025" }, { "path": "/Users/ann/AutoByteus-Shared/articles/2026", "name": "articles" }],
   "autobyteus": { "agentPackages": ["/absolute/path/to/package"] }
 }
 ```
 
 Both fields are optional; `{}` creates a plain computer.
 
-- `sharedFolders`: folders the computer may **read** at `/home/autobyteus/shared/<name>`. They are read-only inside:
-  writing or deleting there fails. `name` is lower-case letters, digits and `-`.
+- `sharedFolders`: folders from the user's Shared folders list, each at `/home/autobyteus/shared/<name>` inside, with
+  the access the user gave it (`"read"` or `"read, write"`; writing in a read folder fails).
+  - `{ "name": … }` names a listed folder (`"Tax 2025"` is `tax-2025` inside), `"autobyteus-shared"` (the whole
+    AutoByteus-Shared folder), or a folder directly inside AutoByteus-Shared.
+  - `{ "path": …, "name": … }` is a folder inside a listed folder or inside AutoByteus-Shared, under the name you
+    give it in the computer.
+  - Anything else is refused with `COMPUTER_SHARED_FOLDER_NOT_LISTED`: ask the user to add it (part 0).
 - `autobyteus.agentPackages` (at least one): absolute paths of agent package folders on this computer. Each is
   **copied** into the computer's node and imported there; your original stays out of its reach.
 
@@ -53,7 +80,7 @@ The result, returned when the computer is ready:
 {
   "computerId": "cmp_7f3a9c0d1e",
   "workspaceFolder": "/…/computers/cmp_7f3a9c0d1e/workspace",
-  "sharedFolders": [{ "name": "articles", "pathInComputer": "/home/autobyteus/shared/articles" }],
+  "sharedFolders": [{ "name": "tax-2025", "pathInComputer": "/home/autobyteus/shared/tax-2025", "access": "read" }],
   "node": {
     "peerName": "cmp_7f3a9c0d1e",
     "runMemoryFolder": "/…/computers/cmp_7f3a9c0d1e/run-memory",
@@ -65,6 +92,19 @@ The result, returned when the computer is ready:
 `node` is `null` for a plain computer. Write down `computerId`, the folders and the addresses: you need them for every
 later step. A result leaves out empty fields: there is no `teams` when the package added no team, and no
 `sharedFolders` when you gave none.
+
+### Or use a computer the user made
+
+```json
+list_computers {}
+```
+
+→ `{ "computers": [{ "computerId": "cmp_1b2c3d4e5f", "name": "Books", "kind": "plain", "state": "stopped",
+"temporary": false, "folders": ["AutoByteus-Shared", "Tax 2025"] }, …] }`: your own temporary computers and the
+user's, with the folders each was given. Use the user's by `computerName` (or its `computerId`): a stopped one is
+started first, and the command runs when it is ready. Its folders are the ones the user gave it; ask the user when it
+needs another. Its workspace is not given to you: put inputs into a shared folder
+it has, or fetch them inside it.
 
 ## 2. Prepare the inputs
 
@@ -81,14 +121,17 @@ credential file. Everything there is readable inside the computer.
 
 ```json
 run_in_computer { "computerId": "cmp_7f3a9c0d1e", "argv": ["bash", "-lc", "ls -la"], "timeoutSeconds": 120 }
+run_in_computer { "computerName": "Books", "argv": ["bash", "-lc", "ls /home/autobyteus/shared"] }
 ```
+
+Give `computerId` or `computerName`, exactly one.
 
 `argv` is the program and its arguments as a list; there is no shell unless you start one, as above. Commands run in
 `/home/autobyteus/workspace`, so a file written with a relative path (a screenshot, a download) lands in
 `workspaceFolder`. The time limit is 1 to 600 seconds (default 60); at the limit the command is stopped inside the
 computer. The result is `exitCode` (`null` when it timed out), `timedOut`, `stdout` and `stderr` (each at most
-64 KiB) and `truncated`. A job you start on purpose in the background (`nohup … &`) keeps running. Only the run that
-created the computer may use it.
+64 KiB) and `truncated`. A job you start on purpose in the background (`nohup … &`) keeps running. A temporary computer
+is used only by the run that created it; the user's computers by any of their agents' runs.
 
 ### Drive its browser
 
@@ -144,14 +187,18 @@ destroy_computer { "computerId": "cmp_7f3a9c0d1e" }
 ```
 
 → `{ "removed": true, "foldersKept": true }`. The container and, for a computer with AutoByteus, its pairing with your
-node are removed; the folders stay on this computer for you to read. Destroy every computer you created as soon as
-you have what you need, also when the work failed.
+node are removed; the folders stay on this computer for you to read. Destroy every temporary computer you created as
+soon as you have what you need, also when the work failed.
 
-A computer you stop using is removed by your node **30 minutes after its last use**. Use is a `run_in_computer`
+**Never delete a computer the user made**, and do not ask to: `destroy_computer` refuses it (`COMPUTER_NOT_YOURS`).
+Leave it as it is when you are done; it stops by itself.
+
+A temporary computer you stop using is removed by your node **30 minutes after its last use**; a computer the user
+made is stopped then, never removed. Use is a `run_in_computer`
 command, the user typing or pointing on its screen in Control mode, or, for a computer with AutoByteus, any request
 its node makes to your node (a delegated run's model calls, messages and results). Only watching its screen does not
-count. Every computer is also removed when your node restarts, and when the user turns off, updates or removes the
-Computer Engine. When you come back to one that is gone, you get
+count. Every temporary computer is also removed when your node restarts, and when the user turns off, updates or removes the
+Computer Engine (the user's computers are stopped then). When you come back to a temporary one that is gone, you get
 `COMPUTER_NOT_FOUND`: create a new one.
 
 ## Refusals
@@ -163,15 +210,19 @@ says what to do.
 | --- | --- | --- |
 | `COMPUTER_ENGINE_UNAVAILABLE` | The Computer Engine (the extension computers run in) is not installed, turned off, being installed or updated, failed, or the list of extensions cannot be read now | Tell the user the message: it says what to do in Settings → Extensions |
 | `COMPUTER_PLATFORM_NOT_SUPPORTED` | Computers cannot run here: the node runs in Docker, this computer has no Computer Engine build (Apple silicon Macs so far), or it needs a newer AutoByteus | Tell the user; do the work another way |
-| `COMPUTER_LIMIT_REACHED` | Your node already has 4 computers | Destroy one you no longer need |
+| `COMPUTER_LIMIT_REACHED` | 4 computers are running on your node, the most at a time | Destroy a temporary one you no longer need, or tell the user |
 | `COMPUTER_IMAGE_UNKNOWN` | No image matches your node's release | Tell the user (a development build needs `AUTOBYTEUS_COMPUTER_NODE_IMAGE` for a computer with AutoByteus) |
 | `COMPUTER_PACKAGE_INVALID` | A package path is not an existing folder, is a credential or app-data folder, or did not import | Fix the path or the package |
-| `COMPUTER_SHARED_FOLDER_INVALID` | A shared folder is missing, badly named, used twice, is your home, a credential or an app-data folder, or is outside `/Users`, `/Volumes` and `/private` | Give a narrower folder or another name |
+| `COMPUTER_SHARED_FOLDER_NOT_LISTED` | The folder is not in the user's Shared folders list, inside a listed one or inside AutoByteus-Shared | Ask the user to add it (part 0) |
+| `COMPUTER_SHARED_FOLDER_PENDING` | The user added the folder or changed its access, and it applies when the Computer Engine restarts | Tell the user: Restart now in the Computer Engine's settings, or it applies when the running computers close |
+| `COMPUTER_SHARED_FOLDER_AMBIGUOUS` | The name matches a listed folder and a folder in AutoByteus-Shared | Give `{ "path", "name" }` for the one you mean |
+| `COMPUTER_SHARED_FOLDER_INVALID` | A shared folder is missing now, badly named, used twice, or is a folder never shared (a home, credential or app-data folder) | Give another folder or name; ask the user when a listed folder is missing |
 | `COMPUTER_START_FAILED` | The Computer Engine or the computer did not start, or (with AutoByteus) did not pair | Try once more; if it fails again, tell the user with the message |
 | `COMPUTER_REMOVED_WHILE_STARTING` | The application you run in was stopped, or removed the computer, while it started (`create_computer` only) | Create a new one only if you still need it |
 | `COMPUTER_RUN_ENDED` | Your run ended before the computer was set up (`create_computer` only); nothing was created | Nothing: that run is over |
-| `COMPUTER_NOT_FOUND` | No such computer (destroyed, removed when idle or at a restart, removed by the application you run in, or removed because the Computer Engine was turned off, updated or removed) | Create a new one if you still need one |
-| `COMPUTER_NOT_YOURS` | Another run created that computer | Use your own |
+| `COMPUTER_NOT_FOUND` | No such computer (destroyed, removed when idle or at a restart, removed by the application you run in, removed because the Computer Engine was turned off, updated or removed, or deleted by the user); or no computer of the user has that name | Run `list_computers`; create a new one if you still need one |
+| `COMPUTER_NOT_YOURS` | Another run created that computer; or it is the user's (you cannot destroy it; an application's agents cannot use it) | Use your own |
+| `COMPUTER_START_INTERRUPTED` | The user stopped or deleted the computer, or the Computer Engine stopped, while it started | Ask the user before you start it again |
 | `COMPUTER_NOT_READY` | It is still starting or being removed | Wait for `create_computer` to finish |
 | `COMPUTER_ARGUMENT_INVALID` | An argument is missing, unknown or has the wrong form | Correct the call |
 | `COMPUTER_TOOL_FAILED` | The tool failed for a reason not listed above | Try once more; if it fails again, tell the user with the message |
